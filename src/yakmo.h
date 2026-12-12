@@ -237,7 +237,7 @@ namespace yakmo
           dissim_buf[i] = calc_dist(cs[i], dist);
         }
                 
-        uint i   = id == 0 ? 1 : 0; // second closest (cand)
+        uint i   = (id == 0 && cs.size() >= 2) ? 1 : 0; // second closest (cand)
         uint id0 = id;
         fl_t d0 (dissim_buf[id0]), d1 (dissim_buf[i]);
         if (d1 < d0) { id = i; std::swap (d0, d1); }
@@ -329,7 +329,7 @@ namespace yakmo
           dissim_buf[i] = calc_dist(centroid[i], dist);
         }
 
-        uint i = (this == &centroid[0]) ? 1 : 0;
+        uint i = (this == &centroid[0] && centroid.size() >= 2) ? 1 : 0;
         next_d = dissim_buf[i];
         for (++i; i < centroid.size (); ++i) {
           if (this == &centroid[i]) continue;
@@ -553,7 +553,7 @@ namespace yakmo
     }
     void update_bounds () {
       uint id0 (0), id1 (1);
-      if (_centroid[id1].delta > _centroid[id0].delta) { std::swap (id0, id1); }
+      if (_centroid.size() >= 2 && _centroid[id1].delta > _centroid[id0].delta) { std::swap (id0, id1); }
       for (uint j = 2; j < _opt.k; ++j)
         if (_centroid[j].delta > _centroid[id1].delta) {
           id1 = j;
@@ -562,7 +562,7 @@ namespace yakmo
       for (std::vector <point_t>::iterator it = _point.begin ();
            it != _point.end (); ++it) {
         it->up_d += _centroid[it->id].delta * it->weight();
-        it->lo_d -= _centroid[it->id == id0 ? id1 : id0].delta * it->weight();
+        it->lo_d -= _centroid[(_centroid.size() >= 2 && it->id == id0) ? id1 : id0].delta * it->weight();
       }
     }
     uint& nf () { return _nf; }
